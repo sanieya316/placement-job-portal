@@ -49,6 +49,13 @@ class DatabaseSeeder extends Seeder
             ])->save();
 
             $application->statusHistories()->create(['to_status' => 'submitted']);
+
+            $status = [1 => 'submitted', 2 => 'shortlisted', 3 => 'hired'][$number];
+
+            if ($status !== 'submitted') {
+                $application->forceFill(['status' => $status])->save();
+                $application->statusHistories()->create(['from_status' => 'submitted', 'to_status' => $status]);
+            }
         }
     }
 
