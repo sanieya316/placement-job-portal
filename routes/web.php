@@ -2,6 +2,8 @@
 
 use App\Http\Controllers\CandidateProfileController;
 use App\Http\Controllers\CompanyController;
+use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\JobPageController;
 use App\Http\Controllers\OpportunityController;
 use App\Http\Controllers\ProfileController;
 use Illuminate\Foundation\Application;
@@ -17,9 +19,7 @@ Route::get('/', function () {
     ]);
 });
 
-Route::get('/dashboard', function () {
-    return Inertia::render('Dashboard');
-})->middleware(['auth', 'verified'])->name('dashboard');
+Route::get('/dashboard', DashboardController::class)->middleware(['auth', 'verified'])->name('dashboard');
 
 Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
@@ -28,6 +28,10 @@ Route::middleware('auth')->group(function () {
 });
 
 Route::middleware('auth')->group(function () {
+    Route::get('/jobs', [JobPageController::class, 'index'])->name('jobs.index');
+    Route::get('/jobs/create', [JobPageController::class, 'create'])->name('jobs.create');
+    Route::post('/jobs', [JobPageController::class, 'store'])->name('jobs.store');
+
     Route::apiResource('companies', CompanyController::class)->except('index');
     Route::apiResource('opportunities', OpportunityController::class);
 
