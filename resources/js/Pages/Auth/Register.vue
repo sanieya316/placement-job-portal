@@ -11,6 +11,7 @@ const form = useForm({
     email: '',
     password: '',
     password_confirmation: '',
+    role: 'candidate',
 });
 
 const submit = () => {
@@ -25,6 +26,19 @@ const submit = () => {
         <Head title="Register" />
 
         <form @submit.prevent="submit">
+            <div class="mb-4">
+                <InputLabel for="role" value="I am a" />
+                <select
+                    id="role"
+                    v-model="form.role"
+                    class="mt-1 block w-full rounded-md border-gray-300 shadow-sm"
+                >
+                    <option value="candidate">Candidate</option>
+                    <option value="employer">Employer</option>
+                </select>
+                <InputError class="mt-2" :message="form.errors.role" />
+            </div>
+
             <div>
                 <InputLabel for="name" value="Name" />
 

@@ -2,24 +2,65 @@
 
 namespace Database\Seeders;
 
+use App\Models\Application;
+use App\Models\Skill;
 use App\Models\User;
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\Hash;
 
+// Synthetic data only. Every account uses the password "password".
 class DatabaseSeeder extends Seeder
 {
-    use WithoutModelEvents;
-
-    /**
-     * Seed the application's database.
-     */
     public function run(): void
     {
-        // User::factory(10)->create();
+        $skills = collect(['PHP', 'Laravel', 'Vue', 'SQL'])
+            ->map(fn (string $name) => Skill::create(['name' => $name]));
 
-        User::factory()->create([
-            'name' => 'Test User',
-            'email' => 'test@example.com',
+        $jobs = collect();
+
+        foreach (['A', 'B'] as $letter) {
+            $employer = $this->makeUser("Employer $letter", 'employer');
+            $company = $employer->company()->create(['name' => "Sample Company $letter"]);
+            $company->forceFill(['is_verified' => true])->save();
+
+            $jobs->push($company->opportunities()->create([
+                'title' => "Junior Developer $letter",
+                'description' => 'Sample job for testing.',
+                'location' => 'Remote',
+                'status' => 'active',
+            ]));
+        }
+
+        foreach ([1, 2, 3] as $number) {
+            $candidate = $this->makeUser("Candidate $number", 'candidate');
+
+            $profile = $candidate->candidateProfile()->create([
+                'headline' => 'Aspiring developer',
+                'education' => ['Sample University'],
+                'experience' => ['Sample internship'],
+            ]);
+            $profile->skills()->attach($skills->take($number)->pluck('id'));
+
+            $application = new Application;
+            $application->forceFill([
+                'opportunity_id' => $jobs->first()->id,
+                'candidate_id' => $candidate->id,
+                'status' => 'submitted',
+            ])->save();
+
+            $application->statusHistories()->create(['to_status' => 'submitted']);
+        }
+    }
+
+    private function makeUser(string $name, string $role): User
+    {
+        $user = new User([
+            'name' => $name,
+            'email' => str($name)->slug('.').'@example.com',
+            'password' => Hash::make('password'),
         ]);
+        $user->forceFill(['role' => $role, 'email_verified_at' => now()])->save();
+
+        return $user;
     }
 }
