@@ -66,7 +66,7 @@ class JobPortalTest extends TestCase
 
         $this->putJson('/candidate-profile', ['headline' => 'New', 'skills' => ['Git']])
             ->assertOk()
-            ->assertJsonPath('skills.0.name', 'Git');
+            ->assertJsonPath('data.skills.0', 'Git');
         $this->getJson('/candidate-profile')->assertOk();
         $this->deleteJson('/candidate-profile')->assertNoContent();
     }
