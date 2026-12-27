@@ -28,8 +28,22 @@ class DatabaseSeeder extends Seeder
                 'description' => 'Sample job for testing.',
                 'location' => 'Remote',
                 'status' => 'active',
+                'work_mode' => $letter === 'A' ? 'remote' : 'hybrid',
+                'city' => $letter === 'A' ? 'Islamabad' : 'Rawalpindi',
+                'type' => $letter === 'A' ? 'full-time' : 'internship',
+                'deadline' => today()->addDays(30),
             ]));
+            $jobs->last()->skills()->attach($skills->take(2)->pluck('id'));
         }
+
+        // An expired job, to show the Closed / Expired state
+        $jobs->last()->company->opportunities()->create([
+            'title' => 'Expired Internship B',
+            'description' => 'Sample expired job.',
+            'status' => 'active',
+            'type' => 'internship',
+            'deadline' => today()->subDay(),
+        ]);
 
         foreach ([1, 2, 3] as $number) {
             $candidate = $this->makeUser("Candidate $number", 'candidate');

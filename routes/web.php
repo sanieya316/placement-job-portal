@@ -3,6 +3,7 @@
 use App\Http\Controllers\CandidateProfileController;
 use App\Http\Controllers\CompanyController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\JobApplicationController;
 use App\Http\Controllers\JobPageController;
 use App\Http\Controllers\OpportunityController;
 use App\Http\Controllers\ProfileController;
@@ -31,6 +32,10 @@ Route::middleware('auth')->group(function () {
     Route::get('/jobs', [JobPageController::class, 'index'])->name('jobs.index');
     Route::get('/jobs/create', [JobPageController::class, 'create'])->name('jobs.create');
     Route::post('/jobs', [JobPageController::class, 'store'])->name('jobs.store');
+    Route::get('/jobs/{opportunity}', [JobPageController::class, 'show'])->name('jobs.show');
+    Route::post('/jobs/{opportunity}/apply', [JobApplicationController::class, 'store'])
+        ->middleware('throttle:10,1')
+        ->name('jobs.apply');
 
     Route::apiResource('companies', CompanyController::class)->except('index');
     Route::apiResource('opportunities', OpportunityController::class);

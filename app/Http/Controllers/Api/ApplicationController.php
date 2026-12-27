@@ -24,7 +24,7 @@ class ApplicationController extends Controller
     public function store(Request $request, Opportunity $opportunity): JsonResponse
     {
         Gate::authorize('create', Application::class);
-        abort_unless($opportunity->status === 'active', 404);
+        abort_unless($opportunity->isOpen(), 404);
 
         $application = $this->applications->apply($request->user(), $opportunity);
 
