@@ -9,7 +9,10 @@ class OpportunityPolicy
 {
     public function view(User $user, Opportunity $opportunity): bool
     {
-        return $opportunity->status === 'active' || $this->owns($user, $opportunity);
+        // A candidate who applied can still open the job after it closes
+        return $opportunity->status === 'active'
+            || $this->owns($user, $opportunity)
+            || $opportunity->applications()->where('candidate_id', $user->id)->exists();
     }
 
     public function create(User $user): bool

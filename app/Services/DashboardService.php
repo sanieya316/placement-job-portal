@@ -41,7 +41,7 @@ class DashboardService
             'missing' => $missing,
             'statusCounts' => $this->countByStatus($user->applications()->getQuery()),
             'timeline' => $timeline,
-            'activeJobs' => Opportunity::active()->count(),
+            'activeJobs' => Opportunity::open()->count(),
         ];
     }
 

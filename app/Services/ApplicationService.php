@@ -26,15 +26,17 @@ class ApplicationService
         return $query->paginate(15);
     }
 
-    public function apply(User $candidate, Opportunity $opportunity): Application
+    public function apply(User $candidate, Opportunity $opportunity, array $details = []): Application
     {
         try {
-            return DB::transaction(function () use ($candidate, $opportunity) {
+            return DB::transaction(function () use ($candidate, $opportunity, $details) {
                 $application = new Application;
                 $application->forceFill([
                     'opportunity_id' => $opportunity->id,
                     'candidate_id' => $candidate->id,
                     'status' => 'submitted',
+                    'cover_letter' => $details['cover_letter'] ?? null,
+                    'resume_path' => $details['resume_path'] ?? null,
                 ])->save();
 
                 $application->statusHistories()->create(['to_status' => 'submitted']);
