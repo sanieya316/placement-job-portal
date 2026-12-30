@@ -17,7 +17,7 @@ class ApplyRequest extends FormRequest
     {
         return [
             'cover_letter' => ['required', 'string', 'min:20', 'max:5000'],
-            'resume' => ['nullable', 'file', 'mimes:pdf', 'max:2048'],
+            'resume' => ['nullable', 'file', 'mimes:pdf,docx', 'extensions:pdf,docx', 'max:5120'],
         ];
     }
 

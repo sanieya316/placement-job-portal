@@ -29,7 +29,7 @@ class DashboardTest extends TestCase
         $this->get('/dashboard')->assertInertia(fn (Page $page) => $page
             ->component('Dashboard/Candidate')
             ->where('completeness', 80)
-            ->where('statusCounts.shortlisted', 1)
+            ->where('statusCounts.screening', 1)
             ->where('activeJobs', 2)
             ->has('timeline', 2)
             ->missing('auth.user.password')

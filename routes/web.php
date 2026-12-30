@@ -1,12 +1,16 @@
 <?php
 
+use App\Http\Controllers\Admin\ModerationController;
+use App\Http\Controllers\ApplicationStatusController;
 use App\Http\Controllers\CandidateProfileController;
+use App\Http\Controllers\CandidateSearchController;
 use App\Http\Controllers\CompanyController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\JobApplicationController;
 use App\Http\Controllers\JobPageController;
 use App\Http\Controllers\OpportunityController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\ResumeController;
 use Illuminate\Foundation\Application;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
@@ -36,6 +40,14 @@ Route::middleware('auth')->group(function () {
     Route::post('/jobs/{opportunity}/apply', [JobApplicationController::class, 'store'])
         ->middleware('throttle:10,1')
         ->name('jobs.apply');
+
+    Route::get('/candidates', [CandidateSearchController::class, 'index'])->name('candidates.index');
+    Route::patch('/applications/{application}/status', [ApplicationStatusController::class, 'update'])
+        ->name('applications.status');
+    Route::get('/applications/{application}/resume', [ResumeController::class, 'show'])
+        ->name('applications.resume');
+    Route::patch('/admin/opportunities/{opportunity}/close', [ModerationController::class, 'close'])
+        ->name('admin.opportunities.close');
 
     Route::apiResource('companies', CompanyController::class)->except('index');
     Route::apiResource('opportunities', OpportunityController::class);

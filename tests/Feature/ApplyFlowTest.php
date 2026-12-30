@@ -68,7 +68,7 @@ class ApplyFlowTest extends TestCase
         ])->assertSessionHasErrors(['cover_letter', 'resume']);
         $this->post("/jobs/{$open->id}/apply", [
             'cover_letter' => self::LETTER,
-            'resume' => UploadedFile::fake()->create('cv.pdf', 3000, 'application/pdf'),
+            'resume' => UploadedFile::fake()->create('cv.pdf', 6000, 'application/pdf'),
         ])->assertSessionHasErrors('resume');
 
         $expired = $this->job('Expired Internship B');

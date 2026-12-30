@@ -20,8 +20,8 @@ function pickResume(event) {
 
     if (!file) return;
 
-    if (file.type !== 'application/pdf' || file.size > 2 * 1024 * 1024) {
-        form.setError('resume', 'Choose a PDF file of 2 MB or less.');
+    if (!/\.(pdf|docx)$/i.test(file.name) || file.size > 5 * 1024 * 1024) {
+        form.setError('resume', 'Choose a PDF or DOCX file of 5 MB or less.');
         event.target.value = '';
         return;
     }
@@ -48,8 +48,8 @@ function submit() {
         </div>
 
         <div>
-            <InputLabel for="resume" value="Resume (optional, PDF up to 2 MB)" />
-            <input id="resume" type="file" accept="application/pdf" class="mt-1 block w-full text-sm" @change="pickResume" />
+            <InputLabel for="resume" value="Resume (optional, PDF or DOCX up to 5 MB)" />
+            <input id="resume" type="file" accept=".pdf,.docx" class="mt-1 block w-full text-sm" @change="pickResume" />
             <InputError class="mt-1" :message="form.errors.resume" />
         </div>
 
