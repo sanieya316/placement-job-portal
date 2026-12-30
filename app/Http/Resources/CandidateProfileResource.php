@@ -11,6 +11,9 @@ class CandidateProfileResource extends JsonResource
     {
         return [
             'id' => $this->id,
+            'is_public' => (bool) $this->is_public,
+            'city' => $this->city,
+            'experience_years' => (int) $this->experience_years,
             'headline' => $this->headline,
             'bio' => $this->bio,
             'education' => $this->education ?? [],

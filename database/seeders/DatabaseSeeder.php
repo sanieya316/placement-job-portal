@@ -49,6 +49,9 @@ class DatabaseSeeder extends Seeder
             $candidate = $this->makeUser("Candidate $number", 'candidate');
 
             $profile = $candidate->candidateProfile()->create([
+                'is_public' => $number !== 3,
+                'city' => 'Rawalpindi',
+                'experience_years' => $number,
                 'headline' => 'Aspiring developer',
                 'education' => ['Sample University'],
                 'experience' => ['Sample internship'],
@@ -64,7 +67,7 @@ class DatabaseSeeder extends Seeder
 
             $application->statusHistories()->create(['to_status' => 'submitted']);
 
-            $status = [1 => 'submitted', 2 => 'shortlisted', 3 => 'hired'][$number];
+            $status = [1 => 'submitted', 2 => 'screening', 3 => 'hired'][$number];
 
             if ($status !== 'submitted') {
                 $application->forceFill(['status' => $status])->save();

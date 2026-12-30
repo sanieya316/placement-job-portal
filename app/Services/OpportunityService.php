@@ -2,12 +2,14 @@
 
 namespace App\Services;
 
+use App\Models\ActivityLog;
 use App\Models\Company;
 use App\Models\Opportunity;
 use App\Models\Skill;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Arr;
+use Illuminate\Support\Facades\DB;
 
 class OpportunityService
 {
@@ -30,18 +32,35 @@ class OpportunityService
 
     public function create(Company $company, array $data): Opportunity
     {
-        $opportunity = $company->opportunities()->create(Arr::except($data, 'skills'));
-        $this->syncSkills($opportunity, $data);
+        return DB::transaction(function () use ($company, $data) {
+            $opportunity = $company->opportunities()->create(Arr::except($data, 'skills'));
+            $this->syncSkills($opportunity, $data);
+            $this->logStatus($opportunity, null);
 
-        return $opportunity;
+            return $opportunity;
+        });
     }
 
     public function update(Opportunity $opportunity, array $data): Opportunity
     {
-        $opportunity->update(Arr::except($data, 'skills'));
-        $this->syncSkills($opportunity, $data);
+        return DB::transaction(function () use ($opportunity, $data) {
+            $from = $opportunity->status;
+            $opportunity->update(Arr::except($data, 'skills'));
+            $this->syncSkills($opportunity, $data);
+            $this->logStatus($opportunity, $from);
 
-        return $opportunity;
+            return $opportunity;
+        });
+    }
+
+    // Records publish (to active) and close events
+    private function logStatus(Opportunity $opportunity, ?string $from): void
+    {
+        $action = ['active' => 'opportunity.published', 'closed' => 'opportunity.closed'][$opportunity->status] ?? null;
+
+        if ($action && $from !== $opportunity->status) {
+            ActivityLog::record(auth()->user(), $action, $opportunity, ['from' => $from, 'to' => $opportunity->status]);
+        }
     }
 
     private function syncSkills(Opportunity $opportunity, array $data): void

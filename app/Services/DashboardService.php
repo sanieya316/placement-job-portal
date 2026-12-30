@@ -61,7 +61,8 @@ class DashboardService
             ],
             'funnel' => [
                 'total' => array_sum($counts),
-                'shortlisted' => $counts['shortlisted'] ?? 0,
+                // Everyone past the first review and still in the running
+                'shortlisted' => ($counts['screening'] ?? 0) + ($counts['interview'] ?? 0) + ($counts['offered'] ?? 0),
                 'hired' => $counts['hired'] ?? 0,
             ],
         ];
